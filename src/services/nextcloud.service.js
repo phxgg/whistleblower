@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 import config from '../config.js';
-import { generateRandomString, SHARE_LIFETIME_DAYS } from '../shared.js';
+import { SHARE_LIFETIME_DAYS } from '../shared.js';
 import { createLogger } from './logger.service.js';
 
 const logger = createLogger(import.meta);
@@ -87,8 +87,10 @@ async function createShareLink(filePath) {
 export async function uploadToNextcloud(data, fileName) {
   await createFolder();
 
+  const currentEpoch = Math.floor(Date.now() / 1000);
+
   // Attachments of different messages can have the same name, so keep the uploads apart.
-  const filePath = `/${config.nextcloud.path}/${generateRandomString(8)}-${fileName}`;
+  const filePath = `/${config.nextcloud.path}/${currentEpoch.toString()}-${fileName}`;
 
   await axios({
     method: 'PUT',
